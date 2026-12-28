@@ -4,7 +4,7 @@
 
 - Added `UserBatteryRadioNode`. Pack capacity, board current, and radio current are sketch constants supplied by the user. No measured ESP32-C3 or cellular preset is shipped.
 - Added `EcoProfiles::ESP32C3()` and `EcoProfiles::ESP32S3()` from the series datasheets (bare chip, `DATASHEET`, not a dev-board measurement). Sensor-read and process reuse the modem-sleep row. The shared timer sleep backend names C3 and S3 targets, and the classic name is now `esp32-timer-sleep-v1`. C3 still has no EXT0, EXT1, touch, or ULP wake. CI compiles two sketches for `esp32c3` and `esp32s3`.
-- Added `BatteryProfile::LiFePO4Parallel(cell_mAh, cells)` and `EcoProfiles::cellular(tx, rx, sleep, tx_ms, rx_ms)`. Parallel cells stay at 3.2 V. The product is 0 when it does not fit in uint32, which SoC already treats as unknown. Cellular currents are the caller's, including zero. No measured modem preset.
+- Host tests cover `LiFePO4Parallel` capacity, the uint32 overflow path, and `EcoProfiles::cellular` zeroes.
 - `wakeCauseName()` uses `esp_sleep_get_wakeup_causes()` on ESP-IDF 6 / Arduino-ESP32 4.x. One source keeps the old name. More than one returns `multiple`. IDF 4.4 and 5.x still use `esp_sleep_get_wakeup_cause()`.
 
 ## 0.9.10 - Phase 4.4.11 Tiny Final Public Polish
