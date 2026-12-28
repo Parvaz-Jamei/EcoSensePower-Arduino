@@ -32,10 +32,10 @@ int main() {
   const BoardProfile s3 = EcoProfiles::ESP32S3();
   ASSERT_TRUE(validText(c3.name) && validText(c3.notes) && !c3.measured);
   ASSERT_TRUE(c3.confidence == EcoProfileConfidence::DATASHEET);
-  ASSERT_TRUE(c3.activeCurrent_uA == 23000UL && c3.sleepCurrent_uA == 5UL);
+  ASSERT_TRUE(c3.activeCurrent_uA == 23000UL && c3.sleepCurrent_uA == 130UL);
   ASSERT_TRUE(validText(s3.name) && validText(s3.notes) && !s3.measured);
   ASSERT_TRUE(s3.confidence == EcoProfileConfidence::DATASHEET);
-  ASSERT_TRUE(s3.activeCurrent_uA == 66200UL && s3.sleepCurrent_uA == 7UL);
+  ASSERT_TRUE(s3.activeCurrent_uA == 66200UL && s3.sleepCurrent_uA == 240UL);
   ASSERT_TRUE(validBoard(EcoProfiles::ESP8266NodeMCU()));
   ASSERT_TRUE(validBoard(EcoProfiles::ATtiny85()));
   ASSERT_TRUE(validBoard(EcoProfiles::ArduinoMega()));

@@ -1,7 +1,11 @@
 # Changelog
 
-## Unreleased
+## 0.9.11
 
+- Added `BatteryProfile::LiFePO4Parallel(cell_mAh, cells)` and `EcoProfiles::cellular(...)`. Parallel cells keep the one-cell LiFePO4 voltage. A capacity product that does not fit in `uint32_t` is stored as 0, which SoC treats as unknown. Cellular currents and durations are whatever the caller passes, including zero.
+- Fixed the runtime SoC debit for large cycles. The cycle charge was packed into a `uint32_t` uA*ms value and capped at 4,294,967,295, so a burst above about 4295 mA*s was debited as only 1.193 mAh. The runtime now debits mAh directly through `SoCTracker::debitMilliAmpHours(float)`. `SoCTracker::debit(uint32_t, uint32_t)` is unchanged.
+- `EcoProfiles::ESP32C3()` and `EcoProfiles::ESP32S3()` now store the datasheet light-sleep current in `sleepCurrent_uA` (130 uA and 240 uA), because the runtime timer sleep enters light sleep. The deep-sleep figures (5 uA and 7 uA) stay in the profile notes. The S3 notes cite datasheet v2.2.
+- On ESP-IDF 6, `wakeCauseName()` also names `ESP_SLEEP_WAKEUP_UART1` as `uart`.
 - Added `UserBatteryRadioNode`. Pack capacity, board current, and radio current are sketch constants supplied by the user. No measured ESP32-C3 or cellular preset is shipped.
 - Added `EcoProfiles::ESP32C3()` and `EcoProfiles::ESP32S3()` from the series datasheets (bare chip, `DATASHEET`, not a dev-board measurement). Sensor-read and process reuse the modem-sleep row. The shared timer sleep backend names C3 and S3 targets, and the classic name is now `esp32-timer-sleep-v1`. C3 still has no EXT0, EXT1, touch, or ULP wake. CI compiles two sketches for `esp32c3` and `esp32s3`.
 - Host tests cover `LiFePO4Parallel` capacity, the uint32 overflow path, and `EcoProfiles::cellular` zeroes.

@@ -1,4 +1,5 @@
 #include "core/SoCTracker.h"
+#include <math.h>
 
 SoCTracker::SoCTracker()
   : battery_(BatteryProfile::AA_Alkaline()), voltageReader_(0), lastVoltageV_(0.0f),
@@ -32,6 +33,13 @@ bool SoCTracker::hasCoulombEvidence() const { return consumed_mAh_ > 0.0f || har
 bool SoCTracker::hasVoltageEvidence() const { return hasVoltage_ || voltageReader_ != 0; }
 SoCTracker& SoCTracker::resetCoulombLedger() { consumed_mAh_ = 0.0f; harvested_mAh_ = 0.0f; return *this; }
 SoCTracker& SoCTracker::debit(uint32_t current_uA, uint32_t durationMs) { consumed_mAh_ += ((float)current_uA * (float)durationMs) / 3600000000.0f; return *this; }
+void SoCTracker::debitMilliAmpHours(float delta_mAh) {
+  // Reject zero, negative, NaN, and infinity so a bad sample cannot poison the ledger.
+  if (!(delta_mAh > 0.0f) || !isfinite(delta_mAh)) {
+    return;
+  }
+  consumed_mAh_ += delta_mAh;
+}
 SoCTracker& SoCTracker::credit(float harvestedMilliWatt, uint32_t durationMs) {
   const float voltage = battery_.nominalVoltageV > 0.1f ? battery_.nominalVoltageV : 3.3f;
   const float current_mA = harvestedMilliWatt / voltage;

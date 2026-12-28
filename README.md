@@ -240,7 +240,7 @@ node.guard("esp32-wireless")
   });
 ```
 
-ESP32-C3 and ESP32-S3 use this same timer backend. `EcoProfiles::ESP32C3()` and `EcoProfiles::ESP32S3()` are bare-chip datasheet currents, not a measured dev board. C3 cannot wake from EXT0, EXT1, touch, or ULP. Deep-sleep GPIO wake on C3 is GPIO0-GPIO5 and is left to the sketch.
+ESP32-C3 and ESP32-S3 use this same timer backend. `EcoProfiles::ESP32C3()` and `EcoProfiles::ESP32S3()` are bare-chip datasheet currents, not a measured dev board. Their `sleepCurrent_uA` is the datasheet light-sleep current (130 uA and 240 uA), which is the sleep the timer backend enters. C3 cannot wake from EXT0, EXT1, touch, or ULP. Deep-sleep GPIO wake on C3 is GPIO0-GPIO5 and is left to the sketch.
 
 ## Adaptive sampling
 
@@ -428,7 +428,7 @@ These examples are dependency-free where possible, but not all are intended for 
 - `RadioEnergyBudget` — generic radio-energy budgeting.
 - `LoRaAdaptiveReporter` — radio-energy interface smoke example without RadioLib dependency.
 - `GSMIndustrialAlert` — SIM800L-style burst-current diagnostics without any GSM library dependency.
-- `UserBatteryRadioNode` — user-filled parallel LiFePO4 cell capacity and cellular currents via `LiFePO4Parallel` and `EcoProfiles::cellular`. No measured board or modem preset.
+- `UserBatteryRadioNode` — user-filled parallel LiFePO4 cell capacity and cellular currents via `BatteryProfile::LiFePO4Parallel` and `EcoProfiles::cellular`. No measured board or modem preset. Include the modem idle/eDRX/PSM sleep current between reports in the board sleep current.
 
 ### Anomaly / TinyML hooks
 

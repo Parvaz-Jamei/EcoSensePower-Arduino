@@ -22,7 +22,7 @@ static const float kInitialSocPercent = -1.0f;
 static const bool kUsePackVoltage = false;
 
 static const uint32_t kMcuActive_uA = 0;
-static const uint32_t kMcuSleep_uA = 0;
+static const uint32_t kMcuSleep_uA = 0;  // Include the modem idle/eDRX/PSM sleep current between reports here.
 static const uint32_t kMcuSensorRead_uA = 0;
 static const uint32_t kMcuProcess_uA = 0;
 static const bool kMcuCurrentsMeasured = false;

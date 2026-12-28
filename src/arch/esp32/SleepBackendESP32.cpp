@@ -11,7 +11,9 @@
 // Timer sleep is the common path. The wakeup-cause enum exists on every
 // target, including causes a given chip cannot use. ESP32-C3 has no EXT0,
 // EXT1, touch, or ULP. Its deep-sleep pin wake is GPIO0-GPIO5 through
-// esp_deep_sleep_enable_gpio_wakeup(), which this backend does not arm.
+// esp_deep_sleep_enable_gpio_wakeup() on ESP-IDF 5.x, or
+// esp_sleep_enable_gpio_wakeup_on_hp_periph_powerdown() on ESP-IDF 6,
+// which this backend does not arm.
 // ESP32-S3 keeps EXT0, EXT1, touch, and ULP. Callers enable only the
 // sources their chip actually has.
 //
@@ -46,6 +48,7 @@ const char* nameFromCauseBits(uint32_t causes) {
     {ESP_SLEEP_WAKEUP_ULP, "ulp"},
     {ESP_SLEEP_WAKEUP_GPIO, "gpio"},
     {ESP_SLEEP_WAKEUP_UART, "uart"},
+    {ESP_SLEEP_WAKEUP_UART1, "uart"},
   };
   const unsigned count = sizeof(table) / sizeof(table[0]);
   for (unsigned i = 0; i < count; ++i) {

@@ -44,6 +44,7 @@ public:
   bool hasVoltageEvidence() const;
   SoCTracker& resetCoulombLedger();
   SoCTracker& debit(uint32_t current_uA, uint32_t durationMs);
+  void debitMilliAmpHours(float delta_mAh);
   SoCTracker& credit(float harvestedMilliWatt, uint32_t durationMs);
   SoCTracker& creditUsableEnergy_mJ(float usableEnergy_mJ);
 

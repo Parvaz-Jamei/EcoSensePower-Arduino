@@ -628,8 +628,10 @@ void EcoRuntime::processSensor(EcoSensorSlot& slot, uint32_t now) {
   const float cycle_mJ = ledger_.cycleEnergyMilliJoules();
   if (cycle_mJ > 0.0f && voltage() > 0.1f) {
 #if ECOSENSE_ENABLE_SOC_TRACKER
-    const float uAms = (cycle_mJ * 1000000.0f) / voltage();
-    socTracker_.debit((uint32_t)(uAms > 4294967295.0f ? 4294967295UL : uAms), 1UL);
+    // Debit in mAh directly. Packing the cycle into a uint32_t uA*ms value
+    // capped large bursts (above about 4295 mA*s) at 1.193 mAh.
+    const float delta_mAh = cycle_mJ / (voltage() * 3600.0f);
+    socTracker_.debitMilliAmpHours(delta_mAh);
 #endif
   }
   if (harvester_) {
