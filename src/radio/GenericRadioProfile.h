@@ -42,4 +42,22 @@ private:
   EcoProfileConfidence confidence_;
 };
 
+namespace EcoProfiles {
+inline GenericRadioProfile cellular(uint32_t tx_uA, uint32_t rx_uA, uint32_t sleep_uA,
+                                    uint32_t tx_ms, uint32_t rx_ms) {
+  GenericRadioProfile profile;
+  profile.txCurrent_uA(tx_uA)
+      .rxCurrent_uA(rx_uA)
+      .sleepCurrent_uA(sleep_uA)
+      .fixedTxDurationMs(tx_ms)
+      .rxWindowDurationMs(rx_ms)
+      .confidence(EcoProfileConfidence::PLACEHOLDER);
+  return profile;
+}
+
+inline const char* cellularNotes() {
+  return "User-supplied cellular energy model. Not a modem driver. Zero means not measured yet.";
+}
+}
+
 #endif

@@ -428,7 +428,7 @@ These examples are dependency-free where possible, but not all are intended for 
 - `RadioEnergyBudget` — generic radio-energy budgeting.
 - `LoRaAdaptiveReporter` — radio-energy interface smoke example without RadioLib dependency.
 - `GSMIndustrialAlert` — SIM800L-style burst-current diagnostics without any GSM library dependency.
-- `UserBatteryRadioNode` — user-filled pack capacity, board current, and radio current. No measured board or modem preset.
+- `UserBatteryRadioNode` — user-filled parallel LiFePO4 cell capacity and cellular currents via `LiFePO4Parallel` and `EcoProfiles::cellular`. No measured board or modem preset.
 
 ### Anomaly / TinyML hooks
 

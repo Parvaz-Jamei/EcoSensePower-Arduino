@@ -104,6 +104,16 @@ struct BatteryProfile {
                           "Placeholder profile. Safer chemistry and solar-friendly use, but flat discharge curve makes voltage-only SoC low-confidence without calibration or coulomb evidence.",
                           EcoProfileConfidence::PLACEHOLDER, ECO_BATTERY_LIFEPO4_1S);
   }
+
+  static BatteryProfile LiFePO4Parallel(uint32_t cellCapacity_mAh, uint32_t cells) {
+    uint32_t capacity = 0UL;
+    if (cells != 0UL && cellCapacity_mAh <= (0xFFFFFFFFUL / cells)) {
+      capacity = cellCapacity_mAh * cells;
+    }
+    return BatteryProfile("LiFePO4 parallel", capacity, 3.2f, false,
+                          "Placeholder profile. Parallel cells keep one-cell voltage. Capacity is cell mAh times cell count. A product that does not fit in uint32 is stored as 0, which SoC treats as unknown. Not a measured pack. Flat discharge curve makes voltage-only SoC low-confidence without calibration or coulomb evidence.",
+                          EcoProfileConfidence::PLACEHOLDER, ECO_BATTERY_LIFEPO4_1S);
+  }
 };
 
 #endif

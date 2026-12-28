@@ -5,10 +5,10 @@
   board profile. Fill the constants from your own hardware. Leave a current
   at 0 until you have measured it. measured stays false until then.
 
-  Parallel cells keep one-cell voltage. kPackCapacity_mAh is the summed
-  capacity, not the capacity of a single cell. LiFePO4 stays on a flat
-  curve, so voltage alone is a weak state of charge; set kInitialSocPercent
-  when you know it.
+  Parallel cells keep one-cell voltage. kCell_mAh is one cell. kCells is the
+  count. LiFePO4Parallel multiplies them and stores 0 if the product does not
+  fit in uint32. LiFePO4 stays on a flat curve, so voltage alone is a weak
+  state of charge; set kInitialSocPercent when you know it.
 
   The runtime debits SoC from these currents each cycle. Do not also call
   SoCTracker::debit() for the same interval.
@@ -16,7 +16,8 @@
 
 #include <EcoSensePower.h>
 
-static const uint32_t kPackCapacity_mAh = 0;
+static const uint32_t kCell_mAh = 0;
+static const uint32_t kCells = 2;
 static const float kInitialSocPercent = -1.0f;
 static const bool kUsePackVoltage = false;
 
@@ -33,7 +34,8 @@ static const uint32_t kRadioTxDuration_ms = 0;
 static const uint32_t kRadioRxWindow_ms = 0;
 
 EcoSensePower node;
-GenericRadioProfile radio;
+GenericRadioProfile radio = EcoProfiles::cellular(kRadioTx_uA, kRadioRx_uA, kRadioSleep_uA,
+                                                  kRadioTxDuration_ms, kRadioRxWindow_ms);
 
 static float readPackVoltageV() {
   return 0.0f;
@@ -54,14 +56,7 @@ void setup() {
                      false,
                      false);
 
-  radio.txCurrent_uA(kRadioTx_uA)
-      .rxCurrent_uA(kRadioRx_uA)
-      .sleepCurrent_uA(kRadioSleep_uA)
-      .fixedTxDurationMs(kRadioTxDuration_ms)
-      .rxWindowDurationMs(kRadioRxWindow_ms)
-      .confidence(EcoProfileConfidence::PLACEHOLDER);
-
-  node.battery(BatteryProfile::LiFePO4_1S(kPackCapacity_mAh))
+  node.battery(BatteryProfile::LiFePO4Parallel(kCell_mAh, kCells))
       .board(board)
       .radio(&radio);
 
