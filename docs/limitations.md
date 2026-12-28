@@ -7,7 +7,7 @@ EcoSensePower estimates energy from configured profiles and runtime state durati
 - Generic backend uses delay fallback and is not ultra-low-power.
 - AVR power-down is optional and disabled by default.
 - ESP32 wireless shutdown is application-owned through guard callbacks.
-- ESP32-C3 and ESP32-S3 remain experimental until separately compiled/validated.
+- ESP32-C3 and ESP32-S3 use the shared timer sleep backend. Their board profiles are bare-chip datasheet currents, not measured development boards. C3 has no EXT0, EXT1, touch, or ULP wake.
 - SAMD/nRF52/RP2040 remain compile-readiness / placeholder backends in the current release-candidate line unless real board-specific compile evidence is attached.
 - Board and battery profile values may be placeholders unless marked measured.
 - Current profiles are estimates unless explicitly measured on the target hardware.

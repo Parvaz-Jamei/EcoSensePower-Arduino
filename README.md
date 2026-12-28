@@ -240,7 +240,7 @@ node.guard("esp32-wireless")
   });
 ```
 
-ESP32-C3 and ESP32-S3 remain experimental until separate real compile and hardware validation evidence is recorded.
+ESP32-C3 and ESP32-S3 use this same timer backend. `EcoProfiles::ESP32C3()` and `EcoProfiles::ESP32S3()` are bare-chip datasheet currents, not a measured dev board. C3 cannot wake from EXT0, EXT1, touch, or ULP. Deep-sleep GPIO wake on C3 is GPIO0-GPIO5 and is left to the sketch.
 
 ## Adaptive sampling
 
@@ -344,7 +344,7 @@ EcoSensePower includes `HarvesterBase` as an optional runtime-connected energy s
 | Tier 0 | Generic Arduino | Compile-safe delay fallback |
 | Tier 1 | AVR / ATmega328P / ATmega2560 | Core + AVR backend v2 + diagnostics |
 | Tier 1 | ESP32 classic target | Light/deep sleep backend v1 + wireless guard diagnostics |
-| Experimental | ESP32-C3 / ESP32-S3 | Pending separate compile/hardware evidence |
+| Tier 1 | ESP32-C3 / ESP32-S3 | Shared timer sleep backend. Bare-chip datasheet profiles. Dev-board current is not claimed. |
 | Tier 2 | SAMD / nRF52 / RP2040 | Placeholder headers and compile-readiness docs |
 | Tier 3 | UNO R4 / STM32 | Research/community-ready direction |
 
@@ -366,6 +366,7 @@ This table lists the examples covered by the current Arduino CI smoke workflows.
 | EnergyLedgerExample | extended / not AVR smoke gate | configured | configured |
 | PeripheralGuardDemo | extended / not AVR smoke gate | configured | configured |
 | ESP32DeepSleepSensorNode | not configured / ESP32-specific | configured | not configured / ESP32-specific |
+| UserBatteryRadioNode | not configured | configured | not configured |
 | UltraLowPowerAVRNode | configured | docs/smoke | docs/smoke |
 | AVRRuleBasedAnomaly | target-specific example; not AVR smoke gate | docs/smoke | not configured / AVR-specific |
 | RadioEnergyBudget | extended / not AVR smoke gate | configured | configured |
@@ -384,8 +385,9 @@ This table describes intended target coverage. It is not a substitute for board 
 |---|---|---|
 | AVR UNO/Nano | Primary public compile target | Pending real workflow output |
 | ESP32 classic | Backend and example support | Pending real workflow output |
+| ESP32-C3 / ESP32-S3 | Shared timer backend and datasheet chip profiles | Compile configured for `esp32c3` and `esp32s3` on two sketches; hardware current not claimed |
 | SAMD | Portable compile target for non-architecture-specific examples | Pending real workflow output |
-| ESP32-C3/S3, nRF52, RP2040, UNO R4, STM32 | Directional/experimental coverage | Requires separate compile and hardware evidence |
+| nRF52, RP2040, UNO R4, STM32 | Directional/experimental coverage | Requires separate compile and hardware evidence |
 
 ## Installation
 
@@ -426,6 +428,7 @@ These examples are dependency-free where possible, but not all are intended for 
 - `RadioEnergyBudget` — generic radio-energy budgeting.
 - `LoRaAdaptiveReporter` — radio-energy interface smoke example without RadioLib dependency.
 - `GSMIndustrialAlert` — SIM800L-style burst-current diagnostics without any GSM library dependency.
+- `UserBatteryRadioNode` — user-filled pack capacity, board current, and radio current. No measured board or modem preset.
 
 ### Anomaly / TinyML hooks
 

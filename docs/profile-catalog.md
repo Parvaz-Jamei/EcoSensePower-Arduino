@@ -19,7 +19,7 @@ All new ecosystem battery profiles are placeholders. CR2032/CR123A profiles warn
 ## Boards
 
 - Arduino Nano, Mega, Pro Mini 3.3V/5V, Nano Every, MKR WAN
-- ESP32 DevKit, ESP32-WROOM module, ESP8266 NodeMCU
+- ESP32 DevKit, ESP32-WROOM module, ESP32-C3 chip, ESP32-S3 chip, ESP8266 NodeMCU
 - ATtiny85
 - Raspberry Pi Pico / RP2040 placeholder
 

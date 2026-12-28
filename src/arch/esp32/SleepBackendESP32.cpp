@@ -3,6 +3,13 @@
 #if defined(ARDUINO_ARCH_ESP32)
 #include <esp_sleep.h>
 
+// Timer sleep is the common path. IDF 4.4 and 5.x define the wakeup-cause
+// enum on every target, including causes a given chip cannot use.
+// ESP32-C3 has no EXT0, EXT1, touch, or ULP. Its deep-sleep pin wake is
+// GPIO0-GPIO5 through esp_deep_sleep_enable_gpio_wakeup(), which this
+// backend does not arm. ESP32-S3 keeps EXT0, EXT1, touch, and ULP.
+// Callers enable only the sources their chip actually has.
+
 Esp32SleepBackend::Esp32SleepBackend() {}
 
 void Esp32SleepBackend::lightSleepFor(uint32_t ms) {
@@ -22,7 +29,13 @@ void Esp32SleepBackend::deepSleepFor(uint32_t ms) {
 }
 
 const char* Esp32SleepBackend::name() const {
-  return "esp32-light-deep-sleep-v1";
+#if defined(CONFIG_IDF_TARGET_ESP32C3)
+  return "esp32-c3-timer-sleep-v1";
+#elif defined(CONFIG_IDF_TARGET_ESP32S3)
+  return "esp32-s3-timer-sleep-v1";
+#else
+  return "esp32-timer-sleep-v1";
+#endif
 }
 
 bool Esp32SleepBackend::isRealSleep() const {
@@ -36,12 +49,8 @@ const char* Esp32SleepBackend::wakeCauseName() const {
     case ESP_SLEEP_WAKEUP_EXT1: return "ext1";
     case ESP_SLEEP_WAKEUP_TOUCHPAD: return "touchpad";
     case ESP_SLEEP_WAKEUP_ULP: return "ulp";
-#if defined(ESP_SLEEP_WAKEUP_GPIO)
     case ESP_SLEEP_WAKEUP_GPIO: return "gpio";
-#endif
-#if defined(ESP_SLEEP_WAKEUP_UART)
     case ESP_SLEEP_WAKEUP_UART: return "uart";
-#endif
     case ESP_SLEEP_WAKEUP_UNDEFINED: return "undefined";
     default: return "other";
   }

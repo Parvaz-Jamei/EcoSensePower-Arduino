@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Added `UserBatteryRadioNode`. Pack capacity, board current, and radio current are sketch constants supplied by the user. No measured ESP32-C3 or cellular preset is shipped.
+- Added `EcoProfiles::ESP32C3()` and `EcoProfiles::ESP32S3()` from the series datasheets (bare chip, `DATASHEET`, not a dev-board measurement). Sensor-read and process reuse the modem-sleep row. The shared timer sleep backend names C3 and S3 targets, and the classic name is now `esp32-timer-sleep-v1`. C3 still has no EXT0, EXT1, touch, or ULP wake. CI compiles two sketches for `esp32c3` and `esp32s3`.
+
 ## 0.9.10 - Phase 4.4.11 Tiny Final Public Polish
 
 - Replaced remaining AVR-facing raw Serial string literals with `F()` in `WatchdogDeepSleep` and `ProfileGallery` where safe.

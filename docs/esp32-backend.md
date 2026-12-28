@@ -25,4 +25,8 @@ node.guard("esp32-wireless")
 
 ## Device variants
 
-ESP32-C3/S3 and other variants are not overclaimed. They are experimental until compile and owner-side hardware validation evidence exists.
+`Esp32SleepBackend` is one timer-sleep path for every `ARDUINO_ARCH_ESP32` target. `esp_sleep_enable_timer_wakeup()` plus light or deep sleep is valid on classic ESP32, ESP32-C3, and ESP32-S3. `name()` reports `esp32-c3-timer-sleep-v1` or `esp32-s3-timer-sleep-v1` when the core defines that target.
+
+The wakeup-cause enum in ESP-IDF 4.4 and 5.x lists EXT0, EXT1, touch, and ULP on every target. ESP32-C3 cannot use those sources. Its deep-sleep pin wake is GPIO0 through GPIO5 via `esp_deep_sleep_enable_gpio_wakeup()`, and the reported cause is `ESP_SLEEP_WAKEUP_GPIO`. This backend does not arm that pin. ESP32-S3 still has EXT0, EXT1, touch, and ULP.
+
+Chip current profiles are `EcoProfiles::ESP32C3()` and `EcoProfiles::ESP32S3()`. Both are datasheet figures for the bare chip, with `measured=false`. A development board's regulator, USB bridge, and LEDs are not included. Hardware validation stays with the board owner.

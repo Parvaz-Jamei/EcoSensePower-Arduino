@@ -26,7 +26,7 @@ UNO/Nano support is intentionally scoped to a compact core gate. Full ecosystem 
 
 ## Board profile catalog
 
-Profiles include Arduino Nano, Pro Mini 3.3V/5V, Mega, Nano Every, MKR WAN, ESP32 DevKit, ESP32-WROOM module, ESP8266 NodeMCU, ATtiny85, and Raspberry Pi Pico/RP2040 placeholder.
+Profiles include Arduino Nano, Pro Mini 3.3V/5V, Mega, Nano Every, MKR WAN, ESP32 DevKit, ESP32-WROOM module, ESP32-C3 chip, ESP32-S3 chip, ESP8266 NodeMCU, ATtiny85, and Raspberry Pi Pico/RP2040 placeholder. ESP32-C3 and ESP32-S3 profiles quote the series datasheet. They do not include the development-board regulator or USB bridge.
 
 Board-level current may be dominated by regulator, USB bridge, power LED, onboard peripherals, wake-source wiring, and attached modules. Do not use profile-only values for battery-life guarantees.
 

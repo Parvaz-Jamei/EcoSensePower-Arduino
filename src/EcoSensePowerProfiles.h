@@ -28,6 +28,8 @@
 #include "profiles/boards/avr_uno.h"
 #include "profiles/boards/esp32_devkit.h"
 #include "profiles/boards/esp32_wroom.h"
+#include "profiles/boards/esp32_c3.h"
+#include "profiles/boards/esp32_s3.h"
 #include "profiles/boards/esp8266_nodemcu.h"
 #include "profiles/boards/generic_board.h"
 #include "profiles/boards/raspberry_pi_pico.h"
