@@ -2,13 +2,71 @@
 
 #if defined(ARDUINO_ARCH_ESP32)
 #include <esp_sleep.h>
+#if defined(__has_include)
+#  if __has_include(<esp_idf_version.h>)
+#    include <esp_idf_version.h>
+#  endif
+#endif
 
-// Timer sleep is the common path. IDF 4.4 and 5.x define the wakeup-cause
-// enum on every target, including causes a given chip cannot use.
-// ESP32-C3 has no EXT0, EXT1, touch, or ULP. Its deep-sleep pin wake is
-// GPIO0-GPIO5 through esp_deep_sleep_enable_gpio_wakeup(), which this
-// backend does not arm. ESP32-S3 keeps EXT0, EXT1, touch, and ULP.
-// Callers enable only the sources their chip actually has.
+// Timer sleep is the common path. The wakeup-cause enum exists on every
+// target, including causes a given chip cannot use. ESP32-C3 has no EXT0,
+// EXT1, touch, or ULP. Its deep-sleep pin wake is GPIO0-GPIO5 through
+// esp_deep_sleep_enable_gpio_wakeup(), which this backend does not arm.
+// ESP32-S3 keeps EXT0, EXT1, touch, and ULP. Callers enable only the
+// sources their chip actually has.
+//
+// ESP-IDF 6 (Arduino-ESP32 4.x) deprecates esp_sleep_get_wakeup_cause()
+// because it keeps only one source. esp_sleep_get_wakeup_causes() returns
+// a bitmap: bit N is set when enum value N is active. Test bits with the
+// enum symbol. Do not compare the raw uint32_t to the enum. IDF 4.4 and
+// 5.x only have the single-cause function.
+
+#if defined(ESP_IDF_VERSION) && ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(6, 0, 0)
+namespace {
+
+const char* nameFromCauseBits(uint32_t causes) {
+  // UNDEFINED is enum 0. ALL is not a wakeup source. Neither is a named cause.
+  causes &= ~(1UL << static_cast<unsigned>(ESP_SLEEP_WAKEUP_UNDEFINED));
+  causes &= ~(1UL << static_cast<unsigned>(ESP_SLEEP_WAKEUP_ALL));
+  if (causes == 0) {
+    return "undefined";
+  }
+
+  const char* found = 0;
+  unsigned hits = 0;
+  uint32_t known = 0;
+  const struct {
+    unsigned cause;
+    const char* name;
+  } table[] = {
+    {ESP_SLEEP_WAKEUP_TIMER, "timer"},
+    {ESP_SLEEP_WAKEUP_EXT0, "ext0"},
+    {ESP_SLEEP_WAKEUP_EXT1, "ext1"},
+    {ESP_SLEEP_WAKEUP_TOUCHPAD, "touchpad"},
+    {ESP_SLEEP_WAKEUP_ULP, "ulp"},
+    {ESP_SLEEP_WAKEUP_GPIO, "gpio"},
+    {ESP_SLEEP_WAKEUP_UART, "uart"},
+  };
+  const unsigned count = sizeof(table) / sizeof(table[0]);
+  for (unsigned i = 0; i < count; ++i) {
+    const uint32_t mask = 1UL << table[i].cause;
+    known |= mask;
+    if (causes & mask) {
+      found = table[i].name;
+      ++hits;
+    }
+  }
+  if ((causes & ~known) != 0) {
+    return hits == 0 ? "other" : "multiple";
+  }
+  if (hits == 1) {
+    return found;
+  }
+  return "multiple";
+}
+
+}  // namespace
+#endif
 
 Esp32SleepBackend::Esp32SleepBackend() {}
 
@@ -43,6 +101,9 @@ bool Esp32SleepBackend::isRealSleep() const {
 }
 
 const char* Esp32SleepBackend::wakeCauseName() const {
+#if defined(ESP_IDF_VERSION) && ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(6, 0, 0)
+  return nameFromCauseBits(esp_sleep_get_wakeup_causes());
+#else
   switch (esp_sleep_get_wakeup_cause()) {
     case ESP_SLEEP_WAKEUP_TIMER: return "timer";
     case ESP_SLEEP_WAKEUP_EXT0: return "ext0";
@@ -54,5 +115,6 @@ const char* Esp32SleepBackend::wakeCauseName() const {
     case ESP_SLEEP_WAKEUP_UNDEFINED: return "undefined";
     default: return "other";
   }
+#endif
 }
 #endif
